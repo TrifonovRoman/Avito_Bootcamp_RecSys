@@ -1,2 +1,1 @@
-# Local data
-Place the three provided Parquet files in `data/raw/`. Create derived snapshots in `data/processed/`. Do not commit or publish datasets. Confirm the source timestamps, cutoff and catalog semantics before training.
+Поставляемые history.parquet, catalog.parquet, requests.parquet и requests_extra.parquet хранятся в raw/. Каждый файл должен встречаться в этом дереве ровно один раз. Исторические снимки создаются в processed/. Исходные строки, идентификаторы и снимки остаются локальными.

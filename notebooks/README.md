@@ -1,2 +1,1 @@
-# Notebooks
-Start with `01_eda.ipynb`, then validation diagnostics and error analysis. Move reusable code into `src/recsys/`.
+[Выполненный EDA](01_eda.ipynb) использует исходные данные и подготовленные dev1/dev2. Команда повторного выполнения приведена в [README](../README.md).

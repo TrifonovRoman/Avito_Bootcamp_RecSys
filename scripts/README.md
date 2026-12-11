@@ -1,2 +1,1 @@
-# Entrypoints
-Implement dataset inspection, split creation, baseline, evaluation, training and prediction as reproducible CLI entrypoints once the data contract is verified.
+prepare.py строит временные снимки. experiment.py запускает бейзлайн или внешнюю команду и оценивает ранжированные списки. [Команды и контракт модели](../README.md#подключение-своей-модели).

@@ -1,2 +1,1 @@
-# Pipeline modules
-Implement `data.py`, `validation.py`, `metrics.py`, `candidates/`, `features/`, `ranking/`, `inference.py` and `submission.py` as needed. Avoid premature abstraction; keep module contracts explicit.
+data.py предоставляет историю на момент среза и восстановление запросов. splits.py строит снимки, baselines.py генерирует списки, metrics.py проверяет допустимость и оценивает выдачу. [Схема файлов и интерфейс](../../README.md#подключение-своей-модели).

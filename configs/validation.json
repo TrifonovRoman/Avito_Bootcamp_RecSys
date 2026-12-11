@@ -1,0 +1,9 @@
+{
+  "cutoff_days": {"dev1": -8, "dev2": -4, "holdout": -1},
+  "anchor_hours": 6,
+  "horizon_hours": 24,
+  "seed": 2027,
+  "user_sample_modulus": 16,
+  "history_shards": 32,
+  "retrieval_depth": 100
+}

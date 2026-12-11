@@ -1,2 +1,1 @@
-# Configurations
-Add versioned experiment configuration after inspecting the data. Include cutoffs, random seeds, candidate budgets, features and paths. No assumed cutoff values yet.
+[Валидация](validation.json) фиксирует временные границы, выборку пользователей и глубину выдачи. [Параметры бейзлайнов](baselines.json) можно переопределить через --config.
