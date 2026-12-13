@@ -8,6 +8,7 @@ submissions/*
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+catboost_info/
 .ipynb_checkpoints/
 .DS_Store
 .env
