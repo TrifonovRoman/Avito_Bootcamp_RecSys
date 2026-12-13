@@ -1,0 +1,24 @@
+{
+  "model_name": "lgbm_lambdarank_v2",
+  "family": "lgbm_rank",
+  "ltr_cache_dir": "artifacts/ltr_cache_v2",
+  "train_slices": ["train_m14", "train_m13", "train_m12", "train_m11", "train_m10"],
+  "val_slice": "val_m9",
+  "params": {
+    "objective": "lambdarank",
+    "metric": "ndcg",
+    "ndcg_eval_at": [10],
+    "n_estimators": 2000,
+    "learning_rate": 0.04,
+    "num_leaves": 63,
+    "min_child_samples": 100,
+    "colsample_bytree": 0.65,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "reg_lambda": 8.0,
+    "reg_alpha": 1.0,
+    "n_jobs": 4,
+    "random_state": 2027,
+    "verbose": -1
+  }
+}

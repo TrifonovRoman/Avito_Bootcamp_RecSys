@@ -1,0 +1,19 @@
+{
+  "model_name": "catboost_logloss_v2",
+  "family": "catboost_binary",
+  "ltr_cache_dir": "artifacts/ltr_cache_v2",
+  "train_slices": ["train_m14", "train_m13", "train_m12", "train_m11", "train_m10"],
+  "val_slice": "val_m9",
+  "clip_age_14d": true,
+  "params": {
+    "loss_function": "Logloss",
+    "eval_metric": "Logloss",
+    "iterations": 700,
+    "learning_rate": 0.07,
+    "depth": 6,
+    "border_count": 64,
+    "l2_leaf_reg": 8.0,
+    "random_seed": 2027,
+    "thread_count": 4
+  }
+}

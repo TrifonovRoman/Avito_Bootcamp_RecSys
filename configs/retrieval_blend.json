@@ -1,0 +1,9 @@
+{
+  "mode": "multi_retrieval_blend",
+  "w_pers": 3.2,
+  "w_cov": 1.4,
+  "w_rp3": 1.1,
+  "w_ease": 0.9,
+  "w_pop": 0.4,
+  "k_rrf": 15.0
+}

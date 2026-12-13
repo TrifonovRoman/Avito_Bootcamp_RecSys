@@ -1,0 +1,15 @@
+{
+  "model_name": "catboost_logloss",
+  "family": "catboost_binary",
+  "params": {
+    "loss_function": "Logloss",
+    "eval_metric": "Logloss",
+    "iterations": 900,
+    "learning_rate": 0.07,
+    "depth": 6,
+    "border_count": 64,
+    "l2_leaf_reg": 6.0,
+    "random_seed": 2027,
+    "thread_count": 4
+  }
+}

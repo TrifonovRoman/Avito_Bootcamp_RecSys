@@ -1,0 +1,13 @@
+{
+  "model_name": "dcnv2_listnet",
+  "arch": "dcnv2",
+  "d_model": 128,
+  "rank": 32,
+  "dropout": 0.15,
+  "epochs": 14,
+  "batch_size": 64,
+  "lr": 0.0015,
+  "weight_decay": 0.001,
+  "bce_weight": 0.3,
+  "seed": 2027
+}

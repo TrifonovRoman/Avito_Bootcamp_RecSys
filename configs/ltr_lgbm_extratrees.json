@@ -1,0 +1,22 @@
+{
+  "model_name": "lgbm_extratrees",
+  "family": "lgbm_rank",
+  "params": {
+    "objective": "lambdarank",
+    "metric": "ndcg",
+    "ndcg_eval_at": [10],
+    "extra_trees": true,
+    "n_estimators": 2000,
+    "learning_rate": 0.04,
+    "num_leaves": 95,
+    "min_child_samples": 100,
+    "colsample_bytree": 0.6,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "reg_lambda": 10.0,
+    "reg_alpha": 1.0,
+    "n_jobs": 4,
+    "random_state": 2027,
+    "verbose": -1
+  }
+}

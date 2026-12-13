@@ -1,0 +1,21 @@
+{
+  "model_name": "xgb_rank_ndcg",
+  "family": "xgb_rank",
+  "params": {
+    "objective": "rank:ndcg",
+    "eval_metric": "ndcg@10",
+    "n_estimators": 1500,
+    "learning_rate": 0.05,
+    "max_depth": 6,
+    "max_bin": 128,
+    "min_child_weight": 50,
+    "colsample_bytree": 0.7,
+    "subsample": 0.8,
+    "reg_lambda": 5.0,
+    "reg_alpha": 1.0,
+    "tree_method": "hist",
+    "early_stopping_rounds": 80,
+    "n_jobs": 4,
+    "random_state": 2027
+  }
+}

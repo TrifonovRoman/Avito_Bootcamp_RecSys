@@ -1,0 +1,18 @@
+{
+  "model_name": "setrank_v2",
+  "arch": "setrank",
+  "ltr_cache_dir": "artifacts/ltr_cache_v2",
+  "train_slices": ["train_m14", "train_m13", "train_m12", "train_m11", "train_m10"],
+  "val_slice": "val_m9",
+  "clip_age_14d": true,
+  "top3_swa": true,
+  "d_model": 128,
+  "nhead": 4,
+  "dropout": 0.18,
+  "epochs": 7,
+  "batch_size": 64,
+  "lr": 0.0012,
+  "weight_decay": 0.001,
+  "bce_weight": 0.3,
+  "seed": 2027
+}

@@ -1,0 +1,17 @@
+{
+  "model_name": "catboost_yetirank",
+  "family": "catboost_rank",
+  "train_max_neg_per_query": 40,
+  "params": {
+    "loss_function": "YetiRank",
+    "custom_metric": ["NDCG:top=10"],
+    "eval_metric": "NDCG:top=10",
+    "iterations": 1000,
+    "learning_rate": 0.07,
+    "depth": 6,
+    "border_count": 64,
+    "l2_leaf_reg": 6.0,
+    "random_seed": 2027,
+    "thread_count": 4
+  }
+}
