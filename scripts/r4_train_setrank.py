@@ -322,51 +322,67 @@ def main() -> None:
         out.write_parquet(DEST / f"{s}.parquet")
 
         targets = pl.read_parquet(split_dir(s) / "targets.parquet").select(KEYS).unique()
-        base_sr = (
-            pl.read_parquet(ART / f"ltr_preds/setrank_v2/{s}.parquet", columns=KEYS + ["score"])
-            .join(out.select(Q).unique(), on=Q, how="semi")
-            .rename({"score": "setrank_v2"})
+        base_keys_df = (
+            pl.scan_parquet(ART / f"ltr_cache/{s}.parquet")
+            .select(KEYS)
+            .join(out.select(Q).unique().lazy(), on=Q, how="semi")
+            .collect(engine="streaming")
         )
-        base_et = (
-            pl.read_parquet(ART / f"ltr_preds/lgbm_extratrees/{s}.parquet", columns=KEYS + ["score"])
-            .join(out.select(Q).unique(), on=Q, how="semi")
-            .rename({"score": "et_v1"})
-        )
-        base_mix = (
-            base_sr.join(base_et, on=KEYS, how="inner")
-            .with_columns(
-                mix=(
-                    0.35
-                    * (pl.col("setrank_v2") - pl.col("setrank_v2").mean().over(Q))
-                    / (pl.col("setrank_v2").std(ddof=0).over(Q) + 1e-6)
-                    + 0.65
-                    * (pl.col("et_v1") - pl.col("et_v1").mean().over(Q))
-                    / (pl.col("et_v1").std(ddof=0).over(Q) + 1e-6)
-                )
+        sr_path = ART / f"ltr_preds/setrank_v2/{s}.parquet"
+        et_path = ART / f"ltr_preds/lgbm_extratrees/{s}.parquet"
+        ref_sr = ref_mix = None
+        if sr_path.exists() and et_path.exists():
+            base_sr = (
+                pl.read_parquet(sr_path, columns=KEYS + ["score"])
+                .join(out.select(Q).unique(), on=Q, how="semi")
+                .rename({"score": "setrank_v2"})
             )
-            .select(KEYS + ["setrank_v2", "mix"])
-        )
-        ref_sr = evaluate(base_mix, s, "setrank_v2")
-        ref_mix = evaluate(base_mix, s, "mix")
+            base_et = (
+                pl.read_parquet(et_path, columns=KEYS + ["score"])
+                .join(out.select(Q).unique(), on=Q, how="semi")
+                .rename({"score": "et_v1"})
+            )
+            base_mix = (
+                base_sr.join(base_et, on=KEYS, how="inner")
+                .with_columns(
+                    mix=(
+                        0.35
+                        * (pl.col("setrank_v2") - pl.col("setrank_v2").mean().over(Q))
+                        / (pl.col("setrank_v2").std(ddof=0).over(Q) + 1e-6)
+                        + 0.65
+                        * (pl.col("et_v1") - pl.col("et_v1").mean().over(Q))
+                        / (pl.col("et_v1").std(ddof=0).over(Q) + 1e-6)
+                    )
+                )
+                .select(KEYS + ["setrank_v2", "mix"])
+            )
+            ref_sr = evaluate(base_mix, s, "setrank_v2")
+            ref_mix = evaluate(base_mix, s, "mix")
 
-        out_eval = out.join(base_sr.select(KEYS).with_columns(in_base=pl.lit(True)), on=KEYS, how="left")
+        out_eval = out.join(base_keys_df.with_columns(in_base=pl.lit(True)), on=KEYS, how="left")
         perf = evaluate(out_eval, s, "r4_setrank")
         top10 = out_eval.sort([Q, "r4_setrank", I], descending=[False, True, False]).group_by(Q).head(10)
         hits = top10.join(targets, on=KEYS, how="semi")
-        d_sr = (perf["ndcg"] - ref_sr["ndcg"]).to_numpy()
-        d_mix = (perf["ndcg"] - ref_mix["ndcg"]).to_numpy()
-        report[s] = {
+        entry = {
             "ndcg": float(perf["ndcg"].mean()),
             "r100": float(perf["r100"].mean()),
             "pool": float(perf["pool"].mean()),
             "hits10": len(hits),
             "extra_hits10": int(hits["in_base"].null_count()),
             "extra_slots10": int(top10["in_base"].null_count()),
-            "delta_vs_sr": float(d_sr.mean()),
-            "ci_vs_sr": interval(d_sr, perf["user_id"].to_numpy()),
-            "delta_vs_mix": float(d_mix.mean()),
-            "ci_vs_mix": interval(d_mix, perf["user_id"].to_numpy()),
         }
+        if ref_sr is not None and ref_mix is not None:
+            d_sr = (perf["ndcg"] - ref_sr["ndcg"]).to_numpy()
+            d_mix = (perf["ndcg"] - ref_mix["ndcg"]).to_numpy()
+            entry.update(
+                {
+                    "delta_vs_sr": float(d_sr.mean()),
+                    "ci_vs_sr": interval(d_sr, perf["user_id"].to_numpy()),
+                    "delta_vs_mix": float(d_mix.mean()),
+                    "ci_vs_mix": interval(d_mix, perf["user_id"].to_numpy()),
+                }
+            )
+        report[s] = entry
         print(f"{s} r4_setrank {report[s]}", flush=True)
 
     report["seconds"] = time.perf_counter() - t0

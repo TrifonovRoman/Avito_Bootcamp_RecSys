@@ -199,32 +199,46 @@ def main() -> None:
         out.write_parquet(DEST / f"{s}.parquet")
 
         targets = pl.read_parquet(split_dir(s) / "targets.parquet").select(KEYS).unique()
-        base_sr = (
-            pl.read_parquet(ART / f"ltr_preds/setrank_v2/{s}.parquet", columns=KEYS + ["score"])
-            .join(out.select(Q).unique(), on=Q, how="semi")
-            .rename({"score": "setrank_v2"})
+        base_keys_df = (
+            pl.scan_parquet(ART / f"ltr_cache/{s}.parquet")
+            .select(KEYS)
+            .join(out.select(Q).unique().lazy(), on=Q, how="semi")
+            .collect(engine="streaming")
         )
-        ref_sr = evaluate(base_sr, s, "setrank_v2")
-        out_eval = out.join(base_sr.select(KEYS).with_columns(in_base=pl.lit(True)), on=KEYS, how="left")
+        sr_path = ART / f"ltr_preds/setrank_v2/{s}.parquet"
+        ref_sr = None
+        if sr_path.exists():
+            base_sr = (
+                pl.read_parquet(sr_path, columns=KEYS + ["score"])
+                .join(out.select(Q).unique(), on=Q, how="semi")
+                .rename({"score": "setrank_v2"})
+            )
+            ref_sr = evaluate(base_sr, s, "setrank_v2")
+        out_eval = out.join(base_keys_df.with_columns(in_base=pl.lit(True)), on=KEYS, how="left")
         res = {}
         for m in ["r4_xgb_funnel", "r4_cb_funnel", "r4_xgb_view", "r4_cb_view"]:
             perf = evaluate(out_eval, s, m)
             top10 = out_eval.sort([Q, m, I], descending=[False, True, False]).group_by(Q).head(10)
             hits = top10.join(targets, on=KEYS, how="semi")
-            d_sr = (perf["ndcg"] - ref_sr["ndcg"]).to_numpy()
-            res[m] = {
+            entry = {
                 "ndcg": float(perf["ndcg"].mean()),
                 "r100": float(perf["r100"].mean()),
                 "hits10": len(hits),
                 "extra_hits10": int(hits["in_base"].null_count()),
                 "extra_slots10": int(top10["in_base"].null_count()),
-                "delta_vs_sr": float(d_sr.mean()),
-                "ci_vs_sr": interval(d_sr, perf["user_id"].to_numpy()),
             }
+            if ref_sr is not None:
+                d_sr = (perf["ndcg"] - ref_sr["ndcg"]).to_numpy()
+                entry.update(
+                    {
+                        "delta_vs_sr": float(d_sr.mean()),
+                        "ci_vs_sr": interval(d_sr, perf["user_id"].to_numpy()),
+                    }
+                )
+            res[m] = entry
             print(
                 f"{s} {m:15s} ndcg={res[m]['ndcg']:.5f} r100={res[m]['r100']:.5f} "
-                f"hits10={res[m]['hits10']} (ex={res[m]['extra_hits10']}/{res[m]['extra_slots10']}) "
-                f"d_sr={res[m]['delta_vs_sr']:+.5f}",
+                f"hits10={res[m]['hits10']} (ex={res[m]['extra_hits10']}/{res[m]['extra_slots10']})",
                 flush=True,
             )
         report[s] = res

@@ -208,8 +208,11 @@ def build(split, first_day=-23):
 def combine(split, req, stats, hist, folder, batches, targets):
     # Keep scores for the original pool and return extra, eligible candidates.
     keys = ["rid", I]
+    ltr_p = ART / f"ltr_cache_v2/{split}.parquet"
+    if not ltr_p.exists():
+        ltr_p = ART / f"ltr_cache/{split}.parquet"
     base = (
-        pl.scan_parquet(ART / f"ltr_cache_v2/{split}.parquet")
+        pl.scan_parquet(ltr_p)
         .select(K)
         .join(req.lazy().select(Q, "rid"), on=Q)
         .select(keys)

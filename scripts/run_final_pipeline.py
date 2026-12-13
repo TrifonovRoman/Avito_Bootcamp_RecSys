@@ -98,10 +98,6 @@ TRAIN_STEPS: list[tuple[str, list[str]]] = [
         "18. Train Expanded Cross-Candidate SetRank Transformer (PyTorch process)",
         ["r4_train_setrank.py"],
     ),
-    (
-        "19. Evaluate all models & ensembles on val_m9, dev1, dev2",
-        ["r4_compare.py"],
-    ),
 ]
 
 INFER_STEPS: list[tuple[str, list[str]]] = [
